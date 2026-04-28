@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TurkistonCRM">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="description" content="Turkiston Chicken — Savdo va hisob-kitob tizimi">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" id="apple-touch-icon" href="./icon.png">
+<title>FastFood CRM</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <img class="loader-logo" id="loader-logo-img" src="./icon.png" onerror="this.style.display='none'" style="width:80px;height:80px;border-radius:16px;object-fit:contain">
+  <div class="loader-dots">
+    <div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div>
+  </div>
+</div>
+
+<!-- SETUP (first run) -->
+<div id="setup">
+  <div class="setup-card">
+    <div class="setup-logo">🔑</div>
+    <div class="setup-title">Birinchi sozlash</div>
+    <div class="setup-sub">PIN kodlarni o'rnating</div>
+    <div class="sfield">
+      <label>Savdo PIN (4 raqam)</label>
+      <input id="setup-sales-pin" type="number" placeholder="1234" maxlength="4">
+    </div>
+    <div class="sfield">
+      <label>Manager PIN (4 raqam)</label>
+      <input id="setup-admin-pin" type="number" placeholder="0000" maxlength="4">
+    </div>
+    <button class="btn-setup" onclick="saveSetup()">✅ Saqlash va boshlash</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <!-- PWA INSTALL BANNER -->
+  <div id="pwa-install-banner" style="display:none;width:100%;max-width:380px;margin-bottom:16px">
+    <div style="background:linear-gradient(135deg,rgba(255,107,43,.2),rgba(255,170,0,.15));border:1.5px solid rgba(255,107,43,.4);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <img src="./icon.png" style="width:44px;height:44px;border-radius:10px;object-fit:contain;flex-shrink:0">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:.82rem;font-weight:800;color:var(--text)">Ilovani o'rnating</div>
+        <div style="font-size:.68rem;color:var(--text2);margin-top:2px">Tezroq va oflayn ishlaydi</div>
+      </div>
+      <button id="pwa-install-btn" onclick="installPWA()" style="background:linear-gradient(135deg,var(--orange),var(--amber));border-radius:10px;padding:9px 14px;font-size:.8rem;font-weight:800;color:#fff;white-space:nowrap;box-shadow:0 4px 14px rgba(255,107,43,.4)">⬇ O'rnatish</button>
+      <button onclick="document.getElementById('pwa-install-banner').style.display='none'" style="background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text2);font-size:.75rem;flex-shrink:0">✕</button>
+    </div>
+  </div>
+
+  <div class="login-brand" id="login-brand-area">
+    <img id="login-logo-img" onclick="logoClick()" src="./icon.png" onerror="this.style.display='none'" style="width:72px;height:72px;border-radius:14px;object-fit:contain;cursor:default;user-select:none">
+    <h1 id="brand-name">FastFood CRM</h1>
+    <p>Kirish rejimini tanlang</p>
+  </div>
+  <!-- Creator kod kiritish (yashirin) -->
+  <div id="creator-input-wrap" style="display:none;width:100%;max-width:320px;margin-bottom:16px">
+    <div style="font-size:.72rem;color:var(--text2);text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">🔑 Creator kodi</div>
+    <div style="display:flex;gap:8px">
+      <input type="password" id="creator-code-inp" placeholder="Kodni kiriting" style="flex:1;background:var(--bg2);border:1.5px solid var(--border2);border-radius:10px;padding:11px 14px;color:var(--text);font-size:.9rem" onkeydown="if(event.key==='Enter')checkCreatorCode()">
+      <button onclick="checkCreatorCode()" style="background:var(--orange);border-radius:10px;padding:11px 16px;font-weight:800;color:#fff">✓</button>
+    </div>
+  </div>
+  <div class="login-modes">
+    <div class="login-card savdo" onclick="enterPin('savdo')">
+      <div class="lc-icon">🛒</div>
+      <div class="lc-title">Savdo</div>
+      <div class="lc-sub">Kassir uchun</div>
+    </div>
+    <div class="login-card hisob" onclick="enterPin('hisob')">
+      <div class="lc-icon">📊</div>
+      <div class="lc-title">Hisob-kitob</div>
+      <div class="lc-sub">Manager uchun</div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div id="pin-screen">
+  <div class="pin-title" id="pin-mode-label">PIN kodni kiriting</div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-grid">
+    <button class="pin-btn" onclick="pinPress(1)">1</button>
+    <button class="pin-btn" onclick="pinPress(2)">2</button>
+    <button class="pin-btn" onclick="pinPress(3)">3</button>
+    <button class="pin-btn" onclick="pinPress(4)">4</button>
+    <button class="pin-btn" onclick="pinPress(5)">5</button>
+    <button class="pin-btn" onclick="pinPress(6)">6</button>
+    <button class="pin-btn" onclick="pinPress(7)">7</button>
+    <button class="pin-btn" onclick="pinPress(8)">8</button>
+    <button class="pin-btn" onclick="pinPress(9)">9</button>
+    <button class="pin-btn del" onclick="pinBack()">⬅️</button>
+    <button class="pin-btn" onclick="pinPress(0)">0</button>
+    <button class="pin-btn del" onclick="pinCancel()">✕</button>
+  </div>
+</div>
+
+<!-- VARIANT PICKER -->
+<div id="variant-picker" onclick="closeVariantPicker()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:500;align-items:flex-end">
+  <div class="vp-sheet" onclick="event.stopPropagation()">
+    <div class="vp-title" id="vp-title">Narxni tanlang</div>
+    <div class="vp-sub">Miqdorni qo'shish uchun yana bosing</div>
+    <div class="vp-grid" id="vp-grid"></div>
+    <button class="vp-cancel" onclick="closeVariantPicker()">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- EXPENSE MODAL -->
+<div id="expense-modal" onclick="closeExpenseModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:500;align-items:flex-end">
+  <div class="em-sheet" onclick="event.stopPropagation()">
+    <div class="em-title">Chiqim kiritish</div>
+    <div class="em-prod" id="em-prod-name">Mahsulot nomi</div>
+    <div class="em-field">
+      <label>Miqdor (soni / og'irligi)</label>
+      <input class="em-input" type="number" id="em-qty" placeholder="1" min="0.01" step="0.01">
+    </div>
+    <div class="em-field">
+      <label>Narx (so'm)</label>
+      <input class="em-input" type="number" id="em-price" placeholder="0">
+      <div class="em-qprices">
+        <button class="em-qp" onclick="setEMPrice(5000)">5 000</button>
+        <button class="em-qp" onclick="setEMPrice(10000)">10 000</button>
+        <button class="em-qp" onclick="setEMPrice(20000)">20 000</button>
+        <button class="em-qp" onclick="setEMPrice(50000)">50 000</button>
+        <button class="em-qp" onclick="setEMPrice(100000)">100 000</button>
+      </div>
+    </div>
+    <button class="btn-em-save" onclick="saveExpense()">💾 Saqlash</button>
+    <button class="vp-cancel" style="margin-top:8px" onclick="closeExpenseModal()">Bekor qilish</button>
+  </div>
+</div>
+
+<!-- BG CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MAIN APP -->
+<div id="app-wrap">
+<div id="app">
+  <div class="app-header">
+    <div class="hdr-left">
+      <img id="hdr-logo-img" src="./icon.png" onerror="this.style.display='none'" style="width:32px;height:32px;border-radius:8px;object-fit:contain">
+      <div>
+        <div class="hdr-title" id="hdr-title">FastFood CRM</div>
+        <div class="hdr-sub" id="hdr-sub">Savdo</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="hdr-time" id="hdr-time">00:00</div>
+      <button class="hdr-exit" onclick="doLogout()">Chiqish</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- SAVDO PAGES -->
+    <div id="pg-savdo-menu" class="page active"></div>
+    <div id="pg-savdo-cart" class="page"></div>
+
+    <!-- HISOB PAGES -->
+    <div id="pg-daromad" class="page"></div>
+    <div id="pg-statistika" class="page"></div>
+    <div id="pg-chiqim" class="page"></div>
+    <div id="pg-mahsulot" class="page"></div>
+    <div id="pg-sozlama" class="page"></div>
+    <div id="pg-creator" class="page"></div>
+  </div>
+
+  <div class="bottom-nav" id="bottom-nav"></div>
+</div>
+</div>
+
+  <script src="js/pwa.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/savdo.js"></script>
+  <script src="js/hisob.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
